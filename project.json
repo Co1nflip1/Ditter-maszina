@@ -1,0 +1,55 @@
+{
+    "version": "1.2.5",
+    "input_path": "inputs\\input.jpg",
+    "layers": [
+        {
+            "id": "base",
+            "name": "Base Image",
+            "type": "base",
+            "algorithm": "none",
+            "visible": true,
+            "opacity": 1.0,
+            "mask_path": null,
+            "overlay_color": [
+                80,
+                180,
+                255
+            ],
+            "locked": true,
+            "settings": {}
+        },
+        {
+            "id": "45e3ef3b004a",
+            "name": "New Layer",
+            "type": "algorithm",
+            "algorithm": "bayer",
+            "visible": false,
+            "opacity": 0.9,
+            "mask_path": "masks\\layers\\45e3ef3b004a_mask.png",
+            "overlay_color": [
+                0,
+                220,
+                255
+            ],
+            "locked": false,
+            "settings": {}
+        },
+        {
+            "id": "61046f1df2d5",
+            "name": "Override",
+            "type": "algorithm",
+            "algorithm": "floyd",
+            "visible": true,
+            "opacity": 0.95,
+            "mask_path": "masks\\layers\\61046f1df2d5_mask.png",
+            "overlay_color": [
+                0,
+                255,
+                255
+            ],
+            "locked": false,
+            "settings": {}
+        }
+    ],
+    "global_settings": {}
+}

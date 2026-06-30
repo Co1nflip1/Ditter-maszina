@@ -1,0 +1,228 @@
+Update the project to v1.2.5.
+
+Goal:
+Change the layer system so the base layer is a clean source/base image with no dithering or algorithm applied. Algorithm effects should be added only on additional layers.
+
+Problem:
+Currently, the base layer defaults to Bayer. This is wrong for the intended workflow.
+The user wants a graphics-editor-like layer system:
+- base layer = original/preprocessed image, no effect
+- additional layers = algorithms/effects applied through masks
+
+Project philosophy:
+The user should have strong manual control. The base image should remain neutral. Algorithms should be applied only where the user adds algorithm layers and paints their masks.
+
+Important:
+This task changes layer semantics.
+Do not add new algorithms.
+Do not add realtime preview.
+Do not change mask painting behavior except to target active algorithm layers.
+Do not change output history structure unless needed for layer debug outputs.
+
+Rules:
+- Work only in the current folder.
+- Use existing dependencies only.
+- Use existing PySide6 GUI.
+- Use Pillow and NumPy only for image/mask operations.
+- Keep command-line mode working:
+  python main.py
+- Keep GUI mode working:
+  python gui.py
+- Keep background processing working.
+- Keep output history working.
+
+New layer model:
+
+1. Base layer:
+   - id: base
+   - name: Base Image
+   - type: base
+   - algorithm: none
+   - visible: true
+   - opacity: 1.0
+   - mask: not required or full white internally
+   - locked: true by default
+   - cannot be deleted
+   - should not apply Bayer, Floyd, or any algorithm
+   - should use the preprocessed image as its output
+
+2. Algorithm layer:
+   - type: algorithm
+   - has algorithm, e.g. bayer or floyd
+   - has grayscale mask
+   - black mask = layer hidden
+   - white mask = layer visible
+   - gray mask = partial blend
+   - opacity multiplies mask strength
+
+Default project behavior:
+
+If no project.json exists after loading an image:
+- create Base Image layer:
+  - type: base
+  - no algorithm
+  - visible
+  - locked
+- create one default algorithm layer:
+  - name: Bayer Layer or Algorithm Layer 1
+  - type: algorithm
+  - algorithm: bayer
+  - visible: true
+  - opacity: 1.0
+  - mask: black / empty by default
+
+Important:
+The algorithm layer mask should be black by default so the image initially looks like the clean base image.
+The user paints the algorithm layer mask to reveal the algorithm.
+
+Tasks:
+
+1. Update layers.py.
+
+   Add/ensure layer fields:
+   - id
+   - name
+   - type
+   - algorithm
+   - visible
+   - opacity
+   - mask_path
+   - overlay_color
+   - locked
+
+2. Add support for:
+   - type = "base"
+   - type = "algorithm"
+
+3. Update create_default_layer_project(...).
+
+   It should create:
+   A. Base Image layer:
+      - id: "base"
+      - name: "Base Image"
+      - type: "base"
+      - algorithm: "none"
+      - visible: true
+      - opacity: 1.0
+      - locked: true
+      - mask_path: null or empty
+
+   B. Default algorithm layer:
+      - name: "Bayer Layer"
+      - type: "algorithm"
+      - algorithm: "bayer"
+      - visible: true
+      - opacity: 1.0
+      - locked: false
+      - mask_path: masks/layers/<layer_id>_mask.png
+      - mask should be black by default
+
+4. Backward compatibility:
+   If existing project.json has old layers where base layer uses Bayer:
+   - migrate the first/base layer to:
+     type = "base"
+     algorithm = "none"
+     locked = true
+   - preserve additional algorithm layers if possible
+   - do not destroy existing masks
+   - if old override mask exists, attach it to the first algorithm layer if practical
+
+5. Update GUI layer table.
+
+   The base layer should display:
+   - Name: Base Image
+   - Type: Base
+   - Algorithm: None
+   - Locked: Yes
+
+   If the layer table currently has columns Visible, Name, Algorithm, Opacity:
+   add Type and Locked if practical.
+
+6. GUI restrictions:
+   - Base layer cannot be deleted.
+   - Base layer cannot be assigned an algorithm.
+   - Base layer mask cannot be painted.
+   - Base layer mask controls should be disabled when Base Image is selected.
+   - If user selects Base Image and tries to paint, status:
+     Select an algorithm layer to paint a mask.
+   - Opacity for base layer may remain 1.0 and disabled.
+
+7. Add Layer behavior:
+   - new layers should be type = "algorithm"
+   - default algorithm can be bayer
+   - mask should be black/empty by default
+   - name should be Algorithm Layer N
+
+8. Processing pipeline:
+   - start composite from preprocessed image or Base Image layer
+   - do not run dithering for base layer
+   - for each visible algorithm layer above base:
+     - generate algorithm output from preprocessed image
+     - load layer mask
+     - apply opacity
+     - composite over current image
+   - final_soft.png = composite before final quantization
+   - final_quantized.png = final_soft quantized to selected palette
+   - output.png = selected final output mode
+
+9. Per-layer debug outputs:
+   In each run folder and latest:
+   - layers/base_output.png should be the preprocessed/base image
+   - algorithm layers should save:
+     - layers/<layer_id>_output.png
+     - layers/<layer_id>_mask.png
+
+10. settings.txt should include:
+   - layer type
+   - layer locked state
+   - base layer uses no algorithm
+   - algorithm layer settings
+
+11. Mask painting:
+   - painting should only affect active algorithm layers
+   - if active layer is base, painting should be blocked with a clear status message
+   - overlay should show only active algorithm layer mask, or all overlays if already supported
+   - base layer should not show editable mask overlay
+
+12. Reset Settings behavior:
+   - should reset parameters
+   - should not convert base layer into Bayer
+   - should preserve neutral Base Image behavior
+
+13. Settings History:
+   - should save layer type and locked state
+   - restoring settings should not turn Base Image into Bayer
+
+14. README.md:
+   Explain:
+   - Base Image layer is neutral
+   - Base Image has no dithering/effect
+   - algorithm layers apply effects
+   - algorithm layers start with black masks by default
+   - user paints masks to reveal algorithms
+   - base layer is locked and cannot be painted/deleted
+
+Acceptance criteria:
+- python gui.py opens.
+- Loading a new image creates Base Image layer with no algorithm.
+- Base Image layer is visible and locked.
+- Base Image layer cannot be deleted.
+- Base Image layer cannot be painted.
+- New algorithm layer starts with black mask.
+- Image initially appears clean with no dithering effect.
+- Painting on algorithm layer reveals its algorithm.
+- Run Processing composites algorithm layers over clean base.
+- output history still works.
+- background processing still works.
+- settings.txt records base layer type/locked/no algorithm.
+- existing old projects are migrated without crashing.
+- No new algorithms are added.
+- No realtime preview is added.
+
+After editing, explain:
+- which files were changed
+- how the neutral base layer works
+- how old projects are migrated
+- how to add an algorithm layer
+- how to paint algorithm layer masks
+- how to test that base layer has no effect

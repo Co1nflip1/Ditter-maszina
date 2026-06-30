@@ -1,0 +1,151 @@
+{
+    "version": "1.0",
+    "entries": [
+        {
+            "id": "settings_2026-06-29_22-59-00",
+            "timestamp": "2026-06-29 22:59:00",
+            "reason": "Run Processing",
+            "output_run_dir": "outputs\\runs\\run_2026-06-29_22-58-47",
+            "settings": {
+                "base_algorithm": "bayer",
+                "override_algorithm": "floyd",
+                "final_output_mode": "soft",
+                "floyd_error_strength": 0.6,
+                "bayer_strength": 10.0,
+                "mask_blur_radius": 8.0,
+                "brightness": 1.0,
+                "contrast": 1.0,
+                "gamma": 1.0,
+                "saturation": 1.0,
+                "palette_name": "blue_magenta",
+                "palette_size": 16,
+                "brush_size": 45,
+                "brush_opacity": 1.0,
+                "mask_overlay_visible": true,
+                "mask_painting_enabled": false,
+                "default_layer_algorithm": "bayer",
+                "default_layer_opacity": 1.0,
+                "layers": [
+                    {
+                        "id": "45e3ef3b004a",
+                        "name": "New Layer",
+                        "algorithm": "bayer",
+                        "visible": false,
+                        "opacity": 0.9,
+                        "mask_path": "masks\\layers\\45e3ef3b004a_mask.png",
+                        "overlay_color": [
+                            0,
+                            220,
+                            255
+                        ],
+                        "settings": {}
+                    },
+                    {
+                        "id": "ce9f08c08c50",
+                        "name": "Base",
+                        "algorithm": "bayer",
+                        "visible": true,
+                        "opacity": 1.0,
+                        "mask_path": "masks\\layers\\ce9f08c08c50_mask.png",
+                        "overlay_color": [
+                            80,
+                            180,
+                            255
+                        ],
+                        "settings": {}
+                    },
+                    {
+                        "id": "61046f1df2d5",
+                        "name": "Override",
+                        "algorithm": "floyd",
+                        "visible": true,
+                        "opacity": 0.95,
+                        "mask_path": "masks\\layers\\61046f1df2d5_mask.png",
+                        "overlay_color": [
+                            0,
+                            255,
+                            255
+                        ],
+                        "settings": {}
+                    }
+                ]
+            }
+        },
+        {
+            "id": "settings_2026-06-30_18-27-56",
+            "timestamp": "2026-06-30 18:27:56",
+            "reason": "Run Processing",
+            "output_run_dir": "outputs\\runs\\run_2026-06-30_18-27-43",
+            "settings": {
+                "base_algorithm": "bayer",
+                "override_algorithm": "floyd",
+                "final_output_mode": "soft",
+                "floyd_error_strength": 0.6,
+                "bayer_strength": 18.0,
+                "mask_blur_radius": 8.0,
+                "brightness": 1.0,
+                "contrast": 1.0,
+                "gamma": 1.0,
+                "saturation": 1.0,
+                "palette_name": "warm_retro",
+                "palette_size": 16,
+                "brush_size": 40,
+                "brush_opacity": 1.0,
+                "mask_overlay_visible": true,
+                "mask_painting_enabled": false,
+                "default_layer_algorithm": "bayer",
+                "default_layer_opacity": 1.0,
+                "layers": [
+                    {
+                        "id": "base",
+                        "name": "Base Image",
+                        "type": "base",
+                        "algorithm": "none",
+                        "visible": true,
+                        "opacity": 1.0,
+                        "mask_path": null,
+                        "overlay_color": [
+                            80,
+                            180,
+                            255
+                        ],
+                        "locked": true,
+                        "settings": {}
+                    },
+                    {
+                        "id": "45e3ef3b004a",
+                        "name": "New Layer",
+                        "type": "algorithm",
+                        "algorithm": "bayer",
+                        "visible": false,
+                        "opacity": 0.9,
+                        "mask_path": "masks\\layers\\45e3ef3b004a_mask.png",
+                        "overlay_color": [
+                            0,
+                            220,
+                            255
+                        ],
+                        "locked": false,
+                        "settings": {}
+                    },
+                    {
+                        "id": "61046f1df2d5",
+                        "name": "Override",
+                        "type": "algorithm",
+                        "algorithm": "floyd",
+                        "visible": true,
+                        "opacity": 0.95,
+                        "mask_path": "masks\\layers\\61046f1df2d5_mask.png",
+                        "overlay_color": [
+                            0,
+                            255,
+                            255
+                        ],
+                        "locked": false,
+                        "settings": {}
+                    }
+                ]
+            }
+        }
+    ]
+}
